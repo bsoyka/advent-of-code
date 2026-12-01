@@ -1,20 +1,16 @@
-from pathlib import Path
+from collections import Counter
 from math import prod
+from pathlib import Path
+
 from loguru import logger
 
 with (Path(__file__).parent / "input.txt").open() as f:
     INPUT_TEXT = f.readlines()
 logger.debug("Loaded instruction data")
 
-counts = {}
+counter = Counter(int(line) for line in INPUT_TEXT)
 
-for item in INPUT_TEXT:
-    item=item.strip()
-    if item in counts:
-        counts[item]+= 1
-    else:
-        counts[item]=1
+# Returns (id, frequency) pairs like [(123, 7), (456, 6), (789, 6)]
+top3 = counter.most_common(3)
 
-top3 = sorted(list(counts.keys()), key=counts.get)[::-1][:3]
-
-logger.success("Result: {}", prod(map(int,top3)))
+logger.success("Result: {}", prod(int(item[0]) for item in top3))
