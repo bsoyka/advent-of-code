@@ -4,6 +4,7 @@ from pathlib import Path
 from loguru import logger
 
 ORDER = "roygbv"
+N = len(ORDER)
 
 with (Path(__file__).parent / "input.txt").open() as f:
     input_text = list(f.read())
@@ -28,12 +29,16 @@ def furthest_moves_and_distances(current_letter: str) -> tuple[tuple[int, str], 
         ((6, 'r'), (5, 'v'), (4, 'b'), (3, 'g'), (2, 'y'), (1, 'o'))
     """
 
+    # This function is just two lines of code. Yes, I could save 0.6 ms
+    # (I checked) by dropping this logic directly into the main loop,
+    # but it wouldn't be quite as clean and I wouldn't be able to write
+    # such a beautiful docstring for your enjoyment.
+
     i = ORDER.index(current_letter)
-    n = len(ORDER)
 
     # For each distance (d=6,5,4,3,2,1), get the letter that far away
     # Not using the same cycle() strategy because we don't need current letter
-    return tuple((d, ORDER[(i + d) % n]) for d in range(n, 0, -1))
+    return tuple((d, ORDER[(i + d) % N]) for d in range(N, 0, -1))
 
 
 result = 0
