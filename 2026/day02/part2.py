@@ -1,58 +1,57 @@
-from collections import Counter
-from math import prod, lcm, gcd
-from functools import reduce, cache
-from itertools import cycle
+from functools import cache
 from pathlib import Path
 
 from loguru import logger
 
-ORDER="roygbv"
+ORDER = "roygbv"
 
 with (Path(__file__).parent / "input.txt").open() as f:
     input_text = list(f.read())
 logger.debug("Loaded instruction data")
 
+
 @cache
-def furthest_moves_from_letter(letter: str) -> str:
-    i = ORDER.index(letter)
-    return (ORDER[i+1:]+ORDER[:i+1])
+def furthest_moves_and_distances(current_letter: str) -> tuple[tuple[int, str], ...]:
+    """For a given position, calculate the best moves to search for.
+
+    For example, a robot at a red waypoint should first try to go to
+    the next red waypoint, then if that's not a possible move, try
+    'vbgyo' in that order.
+
+    Args:
+        current_letter: The current position of the robot.
+
+    Returns:
+        Pairings of distances and letters representing possible moves,
+        with the best moves first. For example:
+
+        ((6, 'r'), (5, 'v'), (4, 'b'), (3, 'g'), (2, 'y'), (1, 'o'))
+    """
+
+    i = ORDER.index(current_letter)
+    n = len(ORDER)
+
+    # For each distance (d=6,5,4,3,2,1), get the letter that far away
+    # Not using the same cycle() strategy because we don't need current letter
+    return tuple((d, ORDER[(i + d) % n]) for d in range(n, 0, -1))
 
 
 result = 0
-current_letter="b"
+current_letter = "r"
 
+# Removing moves as they're used, so loop until nothing's left
 while input_text:
-    # logger.debug("at {}",current_letter)
-    furthest_moves_and_distances = list(enumerate(furthest_moves_from_letter(current_letter),start=1))[::-1]
-    # print(furthest_moves_and_distances)
-    # find the best available move, plus its distance (index+1)
-    for distance,potential_move in furthest_moves_and_distances:
-        logger.debug("considering {} for {}",potential_move,distance)
-
+    # Check all letters to see if they're possible, starting with highest value
+    for distance, potential_move in furthest_moves_and_distances(current_letter):
         if potential_move in input_text:
-            input_text.pop(input_text.index(potential_move))
-            result+=distance
-            current_letter=potential_move
+            # We found the best move
+
+            # Drop one instance (the first) so it can't be reused
+            input_text.remove(potential_move)
+
+            result += distance
+            current_letter = potential_move
+
             break
-
-    # input() # pause
-
-    # remove it from the moves list
-    # add the distance to the result
-
-
-# sequence=cycle(ORDER)
-# MOVES = list(INPUT_TEXT)
-# result = 0
-#
-# current_letter = next(sequence)
-# for next_letter in MOVES:
-#     # logger.debug("{} need to go to {}",current_letter,next_letter)
-#     current_letter = next(sequence)
-#     result+=1
-#     while current_letter != next_letter:
-#         current_letter = next(sequence)
-#         result+=1
-#     # logger.debug("Now {}",result)
 
 logger.success("Result: {}", result)

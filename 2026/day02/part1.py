@@ -1,27 +1,27 @@
-from collections import Counter
-from math import prod, lcm, gcd
-from functools import reduce, cache
 from itertools import cycle
 from pathlib import Path
 
 from loguru import logger
 
 with (Path(__file__).parent / "input.txt").open() as f:
-    INPUT_TEXT = f.read()
-logger.debug("Loaded instruction data")
+    MOVES = list(f.read())
+logger.debug("Loaded move data")
 
+# itertools provides an infinitely looping cycle() function
 sequence = cycle("roygbv")
-MOVES = list(INPUT_TEXT)
-result = 0
 
-current_letter = next(sequence)
-for next_letter in MOVES:
-    logger.debug("{} need to go to {}",current_letter,next_letter)
+traveled = 0
+current_letter = next(sequence)  # Start at r
+
+for letter_to_find in MOVES:
+    # Always move at least once
     current_letter = next(sequence)
-    result+=1
-    while current_letter != next_letter:
-        current_letter = next(sequence)
-        result+=1
-    logger.debug("Now {}",result)
+    traveled += 1
 
-logger.success("Result: {}", result)
+    # Then keep moving until we find the right letter
+    # Won't execute this block if the first step already got us there
+    while current_letter != letter_to_find:
+        current_letter = next(sequence)
+        traveled += 1
+
+logger.success("Result: {}", traveled)
