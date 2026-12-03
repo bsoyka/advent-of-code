@@ -9,14 +9,9 @@ with (Path(__file__).parent / "input.txt").open() as f:
     ROWS = f.read().splitlines()
 logger.debug("Loaded map data")
 
-trees: set[Point] = set()
-squares: set[Square] = set()
-
-# Start by finding all tree locations
-for y, row in enumerate(ROWS):
-    for x, cell in enumerate(row):
-        if cell == "#":
-            trees.add((y, x))
+trees: set[Point] = {
+    (y, x) for y, row in enumerate(ROWS) for x, cell in enumerate(row) if cell == "#"
+}
 
 
 def square_from(a: Point, b: Point) -> Square:
@@ -32,12 +27,11 @@ def square_from(a: Point, b: Point) -> Square:
     return frozenset((a, b, (c_y, c_x), (d_y, d_x)))
 
 
-for a in trees:
-    for b in trees:
-        if a == b:
-            continue
-
-        if (square := square_from(a, b)) <= trees:
-            squares.add(square)
+squares: set[Square] = {
+    square
+    for a in trees
+    for b in trees
+    if a != b and (square := square_from(a, b)) <= trees
+}
 
 logger.success("Result: {}", len(squares))

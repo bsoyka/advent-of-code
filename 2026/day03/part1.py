@@ -10,14 +10,14 @@ with (Path(__file__).parent / "input.txt").open() as f:
     ROWS = f.read().splitlines()
 logger.debug("Loaded map data")
 
-trees: set[Point] = set()
-squares: set[Square] = set()
+trees: set[Point] = {
+    (y, x)
+    for y, row in enumerate(ROWS)
+    for x, cell in enumerate(row)
+    if cell == "#"
+}
 
-# Start by finding all tree locations
-for y, row in enumerate(ROWS):
-    for x, cell in enumerate(row):
-        if cell == "#":
-            trees.add((y, x))
+squares: set[Square] = set()
 
 for i in range(len(ROWS)):
     # For each row, check each pair of trees, as they could each act as
