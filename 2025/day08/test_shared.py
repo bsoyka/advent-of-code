@@ -1,5 +1,5 @@
 from pytest import approx, mark
-from shared import (
+from .shared import (
     _calculate_distance,
     find_junction_in_circuit_list,
     pair_junctions_by_distance,

@@ -1,4 +1,4 @@
-from part1 import FactoryMachine, get_all_possible_button_combinations
+from .part1 import FactoryMachine, get_all_possible_button_combinations
 from pytest import fixture
 
 
