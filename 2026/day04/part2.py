@@ -1,28 +1,35 @@
-from collections import Counter
-from functools import cache
-from itertools import combinations, cycle, permutations, product
-from math import ceil, prod
 from pathlib import Path
-from typing import Iterable
 
 from loguru import logger
 
+try:
+    from .part1 import min_instructions
+except ImportError:
+    from part1 import min_instructions
 
-def min_instructions(pattern: str) -> int:
-    for k in range(1, len(pattern) + 1):
-        if all(len(set(pattern[r::k]) - {"?"}) <= 1 for r in range(k)):
-            return k
 
+def calculate_result(barcode_parts: list[str]):
+    """Calculate the total number of required instructions to reprint a
+    giant barcode.
 
-def calculate_result(input_lines: list[str]):
-    return min_instructions("".join(input_lines))
+    This reuses the min_instructions() function from part 1, as it was
+    rewritten to align with the inherent time complexity requirement of
+    part 2.
+
+    Args:
+        barcodes: A list of parts of the barcode, split by those pesky
+            newlines.
+
+    Returns:
+        The sum of the fewest number of instructions required to
+        reprint the barcode after combining its annoyingly split parts.
+    """
+    return min_instructions("".join(barcode_parts))
 
 
 if __name__ == "__main__":
     with (Path(__file__).parent / "input.txt").open() as f:
         INPUT_TEXT = f.read().splitlines()
-    logger.debug("Loaded data")
+    logger.debug("Loaded barcode data")
 
-    result = calculate_result(INPUT_TEXT)
-
-    logger.success("Result: {}", result)
+    logger.success("Result: {}", calculate_result(INPUT_TEXT))
